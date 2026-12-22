@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Temporary dependency-free test runner (ADR-0004). The build environment used for Phase 0
+    could not reach nuget.org, so xUnit could not be restored. Replace with xUnit in CI;
+    the test bodies are written to port across mechanically.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\SARC.USB.Security.Core\SARC.USB.Security.Core.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,63 @@
+# Changelog
+
+## [0.3.0] — 2026-12-22 — No database server
+
+### Changed
+- **SQL Server replaced by embedded SQLite** (ADR-0007): one database file, nothing to install, uses Windows'
+  built-in winsqlite3.dll. All section 13 rules enforced in the database. High availability reduced to one active server.
+- Core: `IReplayGuard` interface; `LeaseIssuer` takes any guard; lease sequences moved into the guard.
+
+### Added
+- `SARC.USB.Data`: SQLite binding (no NuGet), schema v1 with automatic migration, `SqliteReplayGuard`
+  (replay state survives restarts; sequences kept after session end). 11 tests on real database files.
+
+### Removed
+- `infrastructure/SQLServer/001_InitialSchema.sql` (superseded by `src/SARC.USB.Data/Schema/001_Initial.sql`).
+
+## [0.2.0] — 2026-12-22 — Phase 2 proof of concept started
+
+### Decided
+- ADR-0002 accepted (custom chunked AES-256-GCM format + WinFsp).
+- ADR-0005: fully open source (GPL-3.0-or-later), no paid components. No HSM; code signing via SARC AD CS;
+  volunteer/academic review replaces paid review and remains a release blocker.
+- ADR-0006: readiness check built into the product; PowerShell scripts removed.
+- KEK custody: project owner + sealed copy with management; must transfer on role change.
+
+### Added
+- `SARC.USB.Encryption`: authenticated device header, chunked AES-256-GCM files with random-access read/write,
+  truncation/append/reorder/cross-file/wrong-key detection, HKDF key separation. 23 tests.
+- `DeviceGenerationPolicy` (server-side rollback detection) and `ReadinessEvaluator` (Arabic/English checklist) in Core.
+- `SARC.USB.Platform.Windows.WindowsReadinessProbe` (TPM, PCP, domain, Secure Boot, OS, certificates) — not yet run on Windows.
+- `LICENSE` (GPL-3.0).
+
+## [0.1.0] — 2026-12-21 — Phase 1 (Discovery & Architecture)
+
+### Changed
+- Reconciled with specification sections 1–21. Renamed to the section 17 structure
+  (`SARC.USB.Security.Core`, `tests/UnitTests/...`). Roadmap re-aligned to the seven phases of section 18.
+- ADR-0002 revised: BitLocker To Go, VeraCrypt and Cryptomator Hub rejected against sections 3, 4, 11;
+  custom chunked AES-256-GCM format on CNG + WinFsp **proposed**, awaiting approval.
+- Endpoint evidence now checks certificate chain, validity period and revocation separately; unknown revocation denies.
+
+### Added
+- AD computer-account and authorized-group checks; configurable group options (section 6).
+- 9 tests (77 total) for scenarios C, D, F, G and acceptance tests 5–8 and 10.
+- Section 21 design documents: encryption design, key management, TPM/certificates, AD integration, infrastructure,
+  20-threat model, limitations.
+- Draft SQL Server schema (17 tables, two-person recovery enforced by constraint, append-only audit). Not executed.
+- Read-only PowerShell readiness scripts (workstation, domain). Not yet run.
+- Arabic decision brief for SARC IT administration.
+
+## [0.0.1] — 2026-12-21 — Phase 0
+
+### Added
+- `SARC.SecureUsb.Core` library (.NET 10, no third-party dependencies):
+  deny-by-default policy evaluator with explicit-deny precedence, read-only/read-write, temporary access,
+  device ownership and concurrent-session (clone) checks; STRICT/COMPATIBILITY/UNTRUSTED endpoint trust
+  evaluation; signed short-lived leases with nonce/sequence replay protection and monotonic expiry;
+  continuous-authorization session controller with bounded shutdown; zeroizing key buffer.
+- 68 unit tests in a temporary dependency-free runner (ADR-0004).
+- Project documents, ADR-0001 … ADR-0004, requirements traceability matrix.
+
+### Blocked
+- Encryption engine and key lifecycle: architectural conflict documented in ADR-0002, awaiting approval.

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Embedded SQLite storage for the central server (ADR-0007). Calls the SQLite C API directly:
+    winsqlite3.dll (part of Windows 10/11 and Windows Server) on Windows, libsqlite3 on Linux.
+    No NuGet packages, nothing to install.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Schema\*.sql" />
+    <ProjectReference Include="..\SARC.USB.Security.Core\SARC.USB.Security.Core.csproj" />
+    <InternalsVisibleTo Include="SARC.USB.Data.Tests" />
+  </ItemGroup>
+
+</Project>

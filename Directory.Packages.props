@@ -1,0 +1,9 @@
+<Project>
+  <!--
+    Pinned third-party package versions (section 30: dependency version pinning).
+    Phase 0 uses no third-party packages. Add each new dependency here with an exact
+    version, and record its licence and maintenance status in docs/DEPENDENCIES.md.
+  -->
+  <ItemGroup>
+  </ItemGroup>
+</Project>

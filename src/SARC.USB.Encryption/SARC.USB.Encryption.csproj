@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    On-USB format v1 (docs/EncryptionDesign.md §3). Uses only .NET's AesGcm, HKDF and HMACSHA256
+    (Windows CNG on Windows, OpenSSL on Linux). No cryptographic algorithm is implemented here.
+    Status: proof of concept. Production use requires the independent review in ADR-0002.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SARC.USB.Encryption.Tests" />
+  </ItemGroup>
+
+</Project>

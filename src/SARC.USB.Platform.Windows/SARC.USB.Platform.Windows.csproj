@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Windows-only platform code: readiness probe (TPM via TBS, Platform Crypto Provider via NCrypt,
+    domain join via NetAPI32, Secure Boot and OS build via the registry, certificates via X509Store).
+    Only the .NET base library and Windows system DLLs; no NuGet packages.
+    Status: compiles; NOT YET RUN ON WINDOWS.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SARC.USB.Security.Core\SARC.USB.Security.Core.csproj" />
+  </ItemGroup>
+
+</Project>
