@@ -18,8 +18,10 @@ KEK held by the project owner with a sealed copy at management · short behaviou
 | Encryption: directory nodes (encrypted names), initialization workflow | Planned (next) |
 | WinFsp filesystem host | Planned (next); needs Windows |
 | Built-in readiness probe (Windows) | **Ran on Windows Server 2025 (CI)**, correct output; not yet on a Windows 10/11 client with TPM |
-| Security API (mTLS), TPM key release | Planned (next); needs the lab |
-| KMS, Windows Service, WPF client, Dashboard, Recovery | Planned |
+| Windows Service (`SarcUsbService.exe`): USB detection, readiness, ACL-protected named pipe | **Built and smoke-tested on Windows** (TR-0006) |
+| WPF client (`SarcUsbSecure.exe`): Arabic/English, RTL, drives + readiness | **Built and smoke-tested on Windows** (TR-0006); actions (encrypt/unlock) disabled until the server exists |
+| Security API (mTLS), TPM key release | Planned (next) |
+| KMS, Dashboard, Recovery, installer (MSI) | Planned |
 | Central database (embedded SQLite, ADR-0007): schema, migrations, persistent replay guard | **Implemented and tested** (11 tests, Linux); not yet run on Windows |
 | Independent review of the format | **Not done — release blocker** (volunteer/academic, ADR-0005) |
 

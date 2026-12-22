@@ -95,10 +95,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     {
         get
         {
-            var app = typeof(MainViewModel).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "?";
-            var plus = app.IndexOf('+', StringComparison.Ordinal);
-            if (plus > 0) { app = app[..plus]; }
-            return _status is null ? $"{T("Version")} {app}" : $"{T("Version")} {app} · service {_status.ServiceVersion}";
+            var app = Short(typeof(MainViewModel).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "?");
+            return _status is null ? $"{T("Version")} {app}" : $"{T("Version")} {app} · service {Short(_status.ServiceVersion)}";
         }
     }
 
@@ -148,6 +146,13 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     }
 
     private string T(string key) => Strings.Get(key, _arabic);
+
+    /// <summary>"0.4.0+e50d9225…" → "0.4.0 (e50d922)".</summary>
+    private static string Short(string version)
+    {
+        var plus = version.IndexOf('+', StringComparison.Ordinal);
+        return plus < 0 ? version : $"{version[..plus]} ({version[(plus + 1)..Math.Min(version.Length, plus + 8)]})";
+    }
 
     private void OnPropertyChanged([CallerMemberName] string? name = null) =>
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));

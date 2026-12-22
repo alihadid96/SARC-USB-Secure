@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.0] — 2026-12-22 — First Windows applications
+
+### Added
+- `SarcUsbService.exe` (Windows Service): removable-drive detection, SARC drive identification, readiness check
+  every 6 h, structured event-log entries, named pipe with ACL (SYSTEM/Administrators full, interactive users
+  read/write, network denied, first-instance protection). Status only; no unlock path.
+- `SarcUsbSecure.exe` (WPF client): Arabic default with RTL, English toggle, connected drives, computer readiness
+  with fixes, falls back to a local check when the service is absent. Encrypt/unlock buttons disabled with explanation.
+- `SARC.USB.Ipc` protocol (length-prefixed JSON, 256 KiB limit, unknown requests refused) and `VolumeInspector`.
+- CI: Windows smoke test (install service, query pipe, start client, screenshot) and downloadable self-contained build.
+- `docs/INSTALL-TEST.ar.md`.
+
 ## [0.3.1] — 2026-12-22 — First Windows run
 
 ### Added

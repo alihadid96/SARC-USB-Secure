@@ -4,6 +4,22 @@ Only real runs are recorded here. Nothing is marked passed unless it was execute
 
 ## 1. Run log
 
+### TR-0006 — Windows Service and WPF client on Windows (GitHub Actions)
+
+| Field | Value |
+|---|---|
+| Date (UTC) | 2026-12-22 09:47 |
+| Run | https://github.com/alihadid96/SARC-USB-Secure/actions/runs/51025736731 (commit e50d922) |
+| Windows machine | GitHub-hosted Windows Server 2025 (build 26100), 1024×768 desktop |
+| Build | Full solution incl. WPF client and Windows Service: 0 errors, 0 warnings |
+| Unit/integration tests on Windows | Core 92/92 · Encryption 26/26 · Data 11/11 · Platform 1/1 |
+| Smoke test (executed, not simulated) | `SarcUsbService.exe` installed with `sc.exe create`, started → **Running**. Named-pipe `GetStatus` from PowerShell → `ok: true`, 7 readiness checks, verdict NeedsAction. `SarcUsbSecure.exe` started and still running after 12 s. Service stopped and removed. |
+| Screenshot | Client in Arabic, right-to-left, "connected to the service" banner, readiness checklist with fixes; correct for a VM without TPM/domain |
+| Package | Self-contained single-file `SarcUsbSecure.exe` (~140 MB) and `service/SarcUsbService.exe` (~76 MB), SHA256SUMS.txt; downloadable as artifact `SARC-USB-Secure-windows-x64` |
+
+Fixed during this work: checksum step hashed its own output file (CI failure); version line showed the full commit hash.
+**Not tested:** behaviour with a real USB stick inserted (GitHub VMs have none), a domain-joined Windows 10/11 client with TPM.
+
 ### TR-0005 — First run on Windows (GitHub Actions)
 
 | Field | Value |
