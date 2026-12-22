@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <!-- SARC USB Secure background service (section 5B). Windows only; built on Windows CI. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <AssemblyName>SarcUsbService</AssemblyName>
+    <RootNamespace>SARC.USB.WindowsService</RootNamespace>
+    <Version>0.4.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" />
+    <ProjectReference Include="..\SARC.USB.Ipc\SARC.USB.Ipc.csproj" />
+    <ProjectReference Include="..\SARC.USB.Encryption\SARC.USB.Encryption.csproj" />
+    <ProjectReference Include="..\SARC.USB.Platform.Windows\SARC.USB.Platform.Windows.csproj" />
+  </ItemGroup>
+
+</Project>

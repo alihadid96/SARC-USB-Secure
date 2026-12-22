@@ -1,9 +1,12 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/SARC.USB.Client/SARC.USB.Client.csproj" />
     <Project Path="src/SARC.USB.Data/SARC.USB.Data.csproj" />
     <Project Path="src/SARC.USB.Encryption/SARC.USB.Encryption.csproj" />
+    <Project Path="src/SARC.USB.Ipc/SARC.USB.Ipc.csproj" />
     <Project Path="src/SARC.USB.Platform.Windows/SARC.USB.Platform.Windows.csproj" />
     <Project Path="src/SARC.USB.Security.Core/SARC.USB.Security.Core.csproj" />
+    <Project Path="src/SARC.USB.WindowsService/SARC.USB.WindowsService.csproj" />
   </Folder>
   <Folder Name="/tests/" />
   <Folder Name="/tests/EncryptionTests/">

@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\SARC.USB.Security.Core\SARC.USB.Security.Core.csproj" />
+    <ProjectReference Include="..\..\..\src\SARC.USB.Ipc\SARC.USB.Ipc.csproj" />
   </ItemGroup>
 
 </Project>

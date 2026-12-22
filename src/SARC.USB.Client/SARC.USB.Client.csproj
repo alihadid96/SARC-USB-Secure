@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Employee desktop application (section 5A, 16). WPF, Arabic/English with RTL. Windows only; built on Windows CI. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AssemblyName>SarcUsbSecure</AssemblyName>
+    <RootNamespace>SARC.USB.Client</RootNamespace>
+    <Version>0.4.0</Version>
+    <Product>SARC USB Secure</Product>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SARC.USB.Ipc\SARC.USB.Ipc.csproj" />
+    <ProjectReference Include="..\SARC.USB.Platform.Windows\SARC.USB.Platform.Windows.csproj" />
+  </ItemGroup>
+
+</Project>
