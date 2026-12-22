@@ -61,6 +61,54 @@ jobs:
           $lines | Set-Content -Encoding utf8 "$root/SHA256SUMS.txt"
           Get-Content "$root/SHA256SUMS.txt"
 
+      - name: Smoke test on Windows (service + pipe + client start + screenshot)
+        run: |
+          $root = (Resolve-Path publish/SARC-USB-Secure).Path
+          $svc = Join-Path $root 'service\SarcUsbService.exe'
+          sc.exe create SARCUSBSecureCI binPath= "`"$svc`"" start= demand | Out-Host
+          sc.exe start SARCUSBSecureCI | Out-Host
+          Start-Sleep -Seconds 8
+          $state = (Get-Service SARCUSBSecureCI).Status
+          Write-Host "Service state: $state"
+          if ($state -ne 'Running') { throw "Service did not start" }
+
+          # Talk to the service exactly like the client: 4-byte length + JSON.
+          $pipe = [System.IO.Pipes.NamedPipeClientStream]::new('.', 'SARC.USB.Secure.v1', [System.IO.Pipes.PipeDirection]::InOut)
+          $pipe.Connect(5000)
+          $body = [Text.Encoding]::UTF8.GetBytes('{"version":1,"type":"GetStatus"}')
+          $pipe.Write([BitConverter]::GetBytes([int]$body.Length), 0, 4); $pipe.Write($body, 0, $body.Length); $pipe.Flush()
+          $hdr = New-Object byte[] 4; $n = 0; while ($n -lt 4) { $r = $pipe.Read($hdr, $n, 4 - $n); if ($r -le 0) { throw 'eof' }; $n += $r }
+          $len = [BitConverter]::ToInt32($hdr, 0); $buf = New-Object byte[] $len; $n = 0
+          while ($n -lt $len) { $r = $pipe.Read($buf, $n, $len - $n); if ($r -le 0) { throw 'eof' }; $n += $r }
+          $pipe.Dispose()
+          $json = [Text.Encoding]::UTF8.GetString($buf)
+          Write-Host "Service response: $json"
+          $obj = $json | ConvertFrom-Json
+          if (-not $obj.ok) { throw "Service returned an error" }
+          if ($obj.readiness.checks.Count -ne 7) { throw "Unexpected readiness report" }
+          Write-Host "PIPE OK: service $($obj.serviceVersion), verdict $($obj.readiness.verdict)"
+
+          # Start the client; it must stay up (XAML errors crash at start-up).
+          $p = Start-Process (Join-Path $root 'SarcUsbSecure.exe') -PassThru
+          Start-Sleep -Seconds 12
+          if ($p.HasExited) { throw "Client exited early with code $($p.ExitCode)" }
+          Write-Host "CLIENT OK: still running after 12 s"
+
+          Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          New-Item -ItemType Directory -Force test-logs | Out-Null
+          $bmp.Save("$PWD\test-logs\client.png", [System.Drawing.Imaging.ImageFormat]::Png); $g.Dispose(); $bmp.Dispose()
+          Write-Host "SCREENSHOT-BASE64-BEGIN"
+          [Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\test-logs\client.png")) -split '(.{4000})' | Where-Object { $_ } | ForEach-Object { Write-Host "B64:$_" }
+          Write-Host "SCREENSHOT-BASE64-END"
+
+          $p.CloseMainWindow() | Out-Null; Start-Sleep -Seconds 2; if (-not $p.HasExited) { $p.Kill() }
+          sc.exe stop SARCUSBSecureCI | Out-Host
+          Start-Sleep -Seconds 3
+          sc.exe delete SARCUSBSecureCI | Out-Host
+
       - name: Upload Windows build
         uses: actions/upload-artifact@v4
         with:
