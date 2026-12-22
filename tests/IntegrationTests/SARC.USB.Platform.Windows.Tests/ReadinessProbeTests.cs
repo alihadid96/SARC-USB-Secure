@@ -40,7 +40,7 @@ public static class ReadinessProbeTests
             Console.WriteLine($"      [{c.Status,-7}] {c.Id,-10} {c.MessageEn}");
         }
         Console.WriteLine($"      Verdict: {report.Verdict}");
-        Assert.Equal(7, report.Checks.Count);
+        Assert.Equal(8, report.Checks.Count);
     }
 
     private static string Show<T>(T? v) where T : struct => v?.ToString() ?? "unknown";

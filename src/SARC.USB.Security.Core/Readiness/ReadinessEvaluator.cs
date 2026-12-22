@@ -24,6 +24,12 @@ public sealed record PlatformFacts
     public bool? MachineAuthCertificatePresent { get; init; }
     public DateTimeOffset? MachineAuthCertificateNotAfterUtc { get; init; }
     public bool? KeyReleaseCertificatePresent { get; init; }
+
+    /// <summary>"All Removable Storage classes: Deny all access" applied through User Configuration (any loaded user profile).</summary>
+    public bool? RemovableStorageDeniedForUsers { get; init; }
+
+    /// <summary>The same policy applied through Computer Configuration.</summary>
+    public bool? RemovableStorageDeniedForComputer { get; init; }
 }
 
 public enum CheckStatus
@@ -79,6 +85,7 @@ public static class ReadinessEvaluator
             SecureBoot(facts),
             Certificate(facts, options, nowUtc),
             KeyRelease(facts),
+            UsbPolicy(facts),
         };
         var verdict = checks.Any(c => c.Status is CheckStatus.Fail or CheckStatus.Unknown) ? ReadinessVerdict.NeedsAction : ReadinessVerdict.Ready;
         return new ReadinessReport(checks, verdict);
@@ -170,6 +177,30 @@ public static class ReadinessEvaluator
             "Ask IT to check certificate auto-enrolment.", "اطلب من قسم المعلوماتية فحص التسجيل التلقائي للشهادات."),
         null => Unknown("keyrelease"),
     };
+
+    private static ReadinessCheck UsbPolicy(PlatformFacts f)
+    {
+        if (f.RemovableStorageDeniedForUsers == true)
+        {
+            return new("usbpolicy", CheckStatus.Pass, "Windows blocks ordinary USB storage for users.", "ويندوز يمنع الفلاشات العادية عن المستخدمين.");
+        }
+        if (f.RemovableStorageDeniedForComputer == true)
+        {
+            return new("usbpolicy", CheckStatus.Warning,
+                "USB storage is blocked by Computer Configuration. Confirm it does not also block the SARC service.",
+                "منع الفلاشات مطبّق من إعدادات الكمبيوتر. تأكد أنه لا يمنع خدمة SARC أيضاً.",
+                "Prefer User Configuration (see docs/GroupPolicy-USB.ar.md).", "الأفضل تطبيقه من إعدادات المستخدم (راجع docs/GroupPolicy-USB.ar.md).");
+        }
+        if (f.RemovableStorageDeniedForUsers == false && f.RemovableStorageDeniedForComputer == false)
+        {
+            return new("usbpolicy", CheckStatus.Fail,
+                "Windows does not block ordinary USB storage. Only the SARC service is blocking it.",
+                "ويندوز لا يمنع الفلاشات العادية. خدمة SARC وحدها تمنعها حالياً.",
+                "Ask IT to apply the SARC-USB Group Policy (All Removable Storage classes: Deny all access, User Configuration).",
+                "اطلب من قسم المعلوماتية تطبيق سياسة SARC-USB (All Removable Storage classes: Deny all access من إعدادات المستخدم).");
+        }
+        return new("usbpolicy", CheckStatus.Warning, "The USB blocking policy could not be checked (no user signed in).", "تعذّر التحقق من سياسة منع الفلاشات (لا يوجد مستخدم مسجّل دخول).");
+    }
 
     private static ReadinessCheck Unknown(string id) =>
         new(id, CheckStatus.Unknown, "This check could not be completed.", "تعذّر إكمال هذا الفحص.",

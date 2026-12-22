@@ -65,9 +65,19 @@ public enum DriveStatus
     NotEncrypted = 0,
     SarcEncrypted,
     Damaged,
+
+    /// <summary>Not a SARC drive; the service removed it from the system (SARC-only mode).</summary>
+    Blocked,
 }
 
-public sealed record DriveInfoDto(string Root, string? Label, long TotalBytes, DriveStatus Status, Guid? DeviceId, string? Problem);
+public sealed record DriveInfoDto(string Root, string? Label, long TotalBytes, DriveStatus Status, Guid? DeviceId, string? Problem)
+{
+    /// <summary>True for USB hard disks and SSDs that Windows reports as fixed disks.</summary>
+    public bool IsUsbFixedDisk { get; init; }
+
+    /// <summary>When the service blocked this drive (UTC), for <see cref="DriveStatus.Blocked"/>.</summary>
+    public DateTimeOffset? BlockedUtc { get; init; }
+}
 
 public sealed record StatusResponse(
     int Version,
@@ -76,4 +86,10 @@ public sealed record StatusResponse(
     string ServiceVersion,
     ReadinessReport? Readiness,
     IReadOnlyList<DriveInfoDto> Drives,
-    bool CentralServerConfigured);
+    bool CentralServerConfigured)
+{
+    /// <summary>Drives blocked in the last few minutes, newest first.</summary>
+    public IReadOnlyList<DriveInfoDto> RecentlyBlocked { get; init; } = [];
+
+    public string UsbEnforcement { get; init; } = "SarcOnly";
+}

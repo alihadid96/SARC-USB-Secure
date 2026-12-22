@@ -47,6 +47,8 @@ public sealed partial class WindowsReadinessProbe(CertificateTemplateOptions tem
             MachineAuthCertificatePresent = authPresent,
             MachineAuthCertificateNotAfterUtc = authNotAfter,
             KeyReleaseCertificatePresent = krPresent,
+            RemovableStorageDeniedForUsers = Safe<bool?>(ProbeUserUsbPolicy, null),
+            RemovableStorageDeniedForComputer = Safe<bool?>(() => DenyAll(Registry.LocalMachine), null),
         };
     }
 
@@ -97,6 +99,37 @@ public sealed partial class WindowsReadinessProbe(CertificateTemplateOptions tem
 
     private static int? ProbeOsBuild() =>
         int.TryParse(Registry.GetValue(CurrentVersionKey, "CurrentBuildNumber", null) as string, out var b) ? b : null;
+
+    // ── USB storage policy ("All Removable Storage classes: Deny all access" writes Deny_All = 1) ──
+    private const string RemovableStoragePolicyKey = @"Software\Policies\Microsoft\Windows\RemovableStorageDevices";
+
+    private static bool DenyAll(RegistryKey hive)
+    {
+        using var key = hive.OpenSubKey(RemovableStoragePolicyKey);
+        return key?.GetValue("Deny_All") is int v && v == 1;
+    }
+
+    /// <summary>
+    /// Checks every loaded user profile (works from the SYSTEM service and from the user's own client).
+    /// Null when no user profile is loaded or readable.
+    /// </summary>
+    private static bool? ProbeUserUsbPolicy()
+    {
+        bool sawUser = false;
+        foreach (var sid in Registry.Users.GetSubKeyNames())
+        {
+            if (!sid.StartsWith("S-1-5-21-", StringComparison.Ordinal) || sid.EndsWith("_Classes", StringComparison.Ordinal)) { continue; }
+            try
+            {
+                using var user = Registry.Users.OpenSubKey(sid);
+                if (user is null) { continue; }
+                sawUser = true;
+                if (DenyAll(user)) { return true; }
+            }
+            catch (System.Security.SecurityException) { /* another user's hive: not readable from a user process */ }
+        }
+        return sawUser ? false : null;
+    }
 
     // ── Certificates: LocalMachine\My, matched by AD CS template OID ──────────
     private static (bool?, DateTimeOffset?) FindCertificate(string templateOid)

@@ -55,6 +55,7 @@ jobs:
           dotnet publish src/SARC.USB.Security.API/SARC.USB.Security.API.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:DebugType=none -o publish/SARC-USB-Secure/server
           Copy-Item LICENSE publish/SARC-USB-Secure/
           Copy-Item docs/INSTALL-TEST.ar.md publish/SARC-USB-Secure/
+          Copy-Item docs/GroupPolicy-USB.ar.md publish/SARC-USB-Secure/
           # Hash first, write after: the checksum file must not be in the list it is computed from.
           $root = (Resolve-Path publish/SARC-USB-Secure).Path
           $lines = Get-ChildItem $root -Recurse -File | Sort-Object FullName | ForEach-Object {
@@ -87,7 +88,7 @@ jobs:
           Write-Host "Service response: $json"
           $obj = $json | ConvertFrom-Json
           if (-not $obj.ok) { throw "Service returned an error" }
-          if ($obj.readiness.checks.Count -ne 7) { throw "Unexpected readiness report" }
+          if ($obj.readiness.checks.Count -ne 8) { throw "Unexpected readiness report" }
           Write-Host "PIPE OK: service $($obj.serviceVersion), verdict $($obj.readiness.verdict)"
 
           # Start the client; it must stay up (XAML errors crash at start-up).

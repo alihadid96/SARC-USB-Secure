@@ -87,7 +87,11 @@ public sealed class PipeServer(StatusStore store, IOptions<ServiceSettings> sett
                 var response = request.Type switch
                 {
                     IpcRequestType.GetStatus => new StatusResponse(IpcProtocol.ProtocolVersion, true, null, Version, store.Readiness, store.Drives,
-                        !string.IsNullOrWhiteSpace(settings.Value.ServerUrl)),
+                        !string.IsNullOrWhiteSpace(settings.Value.ServerUrl))
+                    {
+                        RecentlyBlocked = store.RecentlyBlocked,
+                        UsbEnforcement = settings.Value.ParsedUsbEnforcement.ToString(),
+                    },
                     _ => Error("Unknown request."),
                 };
                 await IpcProtocol.WriteAsync(pipe, response, cts.Token).ConfigureAwait(false);

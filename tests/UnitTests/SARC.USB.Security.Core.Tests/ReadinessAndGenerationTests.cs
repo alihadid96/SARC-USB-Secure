@@ -13,6 +13,7 @@ public static class ReadinessAndGenerationTests
         DomainJoined = true, DomainName = "SARC", TpmPresent = true, TpmMajorVersion = 2, PlatformCryptoProviderAvailable = true,
         SecureBootEnabled = true, OsBuild = 26100, MachineAuthCertificatePresent = true,
         MachineAuthCertificateNotAfterUtc = Now.AddDays(200), KeyReleaseCertificatePresent = true,
+        RemovableStorageDeniedForUsers = true, RemovableStorageDeniedForComputer = false,
     };
 
     private static ReadinessCheck Get(ReadinessReport r, string id) => r.Checks.Single(c => c.Id == id);
@@ -28,7 +29,7 @@ public static class ReadinessAndGenerationTests
     [Test(Covers = "ADR-0006: every message has Arabic and English")]
     public static void AllMessagesAreBilingual()
     {
-        var bad = new PlatformFacts { DomainJoined = false, TpmPresent = false, PlatformCryptoProviderAvailable = false, SecureBootEnabled = false, OsBuild = 10240, MachineAuthCertificatePresent = false, KeyReleaseCertificatePresent = false };
+        var bad = new PlatformFacts { DomainJoined = false, TpmPresent = false, PlatformCryptoProviderAvailable = false, SecureBootEnabled = false, OsBuild = 10240, MachineAuthCertificatePresent = false, KeyReleaseCertificatePresent = false, RemovableStorageDeniedForUsers = false, RemovableStorageDeniedForComputer = false };
         foreach (var facts in new[] { Good(), bad, new PlatformFacts() })
         {
             foreach (var c in ReadinessEvaluator.Evaluate(facts, Options, Now).Checks)
@@ -83,6 +84,28 @@ public static class ReadinessAndGenerationTests
         Assert.Equal(ReadinessVerdict.NeedsAction, r.Verdict);
         Assert.Equal(CheckStatus.Warning, Get(r, "secureboot").Status);
         Assert.Equal(CheckStatus.Unknown, Get(r, "tpm").Status);
+    }
+
+    [Test(Covers = "SARC-only USB: Windows policy check")]
+    public static void UsbPolicy_PassWarnFail()
+    {
+        Assert.Equal(CheckStatus.Pass, Get(ReadinessEvaluator.Evaluate(Good(), Options, Now), "usbpolicy").Status);
+        Assert.Equal(CheckStatus.Warning, Get(ReadinessEvaluator.Evaluate(Good() with { RemovableStorageDeniedForUsers = false, RemovableStorageDeniedForComputer = true }, Options, Now), "usbpolicy").Status);
+        var none = ReadinessEvaluator.Evaluate(Good() with { RemovableStorageDeniedForUsers = false, RemovableStorageDeniedForComputer = false }, Options, Now);
+        Assert.Equal(CheckStatus.Fail, Get(none, "usbpolicy").Status);
+        Assert.Equal(ReadinessVerdict.NeedsAction, none.Verdict);
+        Assert.Equal(CheckStatus.Warning, Get(ReadinessEvaluator.Evaluate(Good() with { RemovableStorageDeniedForUsers = null }, Options, Now), "usbpolicy").Status);
+    }
+
+    [Test(Covers = "Decision 2026-12-22: only SARC drives")]
+    public static void UsbAdmission_OnlySarcAllowed()
+    {
+        Assert.Equal(UsbAdmission.Allow, UsbAdmissionPolicy.Decide(UsbVolumeKind.Sarc, UsbEnforcementMode.SarcOnly));
+        Assert.Equal(UsbAdmission.Block, UsbAdmissionPolicy.Decide(UsbVolumeKind.NotSarc, UsbEnforcementMode.SarcOnly));
+        Assert.Equal(UsbAdmission.Block, UsbAdmissionPolicy.Decide(UsbVolumeKind.DamagedSarcHeader, UsbEnforcementMode.SarcOnly));
+        Assert.Equal(UsbAdmission.ReportOnly, UsbAdmissionPolicy.Decide(UsbVolumeKind.NotSarc, UsbEnforcementMode.AuditOnly));
+        Assert.Equal(UsbAdmission.Allow, UsbAdmissionPolicy.Decide(UsbVolumeKind.Sarc, UsbEnforcementMode.AuditOnly));
+        Assert.Throws<ArgumentOutOfRangeException>(() => UsbAdmissionPolicy.Decide(UsbVolumeKind.NotSarc, (UsbEnforcementMode)9));
     }
 
     [Test(Covers = "EncryptionDesign §3.5 rollback detection")]

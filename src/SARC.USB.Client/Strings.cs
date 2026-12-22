@@ -31,6 +31,10 @@ internal static class Strings
         ["Size"] = ("السعة", "Size"),
         ["Fix"] = ("الحل:", "Fix:"),
         ["Version"] = ("الإصدار", "Version"),
+        ["StatusBlocked"] = ("محظورة", "Blocked"),
+        ["BlockedBanner"] = ("تم حظر فلاشة غير مصرّح بها. يُسمح فقط بفلاشات SARC المشفّرة.",
+                             "An unauthorized USB drive was blocked. Only SARC encrypted drives are allowed."),
+        ["AuditMode"] = (" (وضع التجربة: الفلاشات غير المصرّح بها تُسجَّل ولا تُحظر.)", " (Pilot mode: unauthorized drives are logged, not blocked.)"),
     };
 
     public static string Get(string key, bool arabic) =>

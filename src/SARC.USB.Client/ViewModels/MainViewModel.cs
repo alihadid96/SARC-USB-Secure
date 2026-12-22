@@ -47,6 +47,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     private static readonly Brush Grey = Frozen(0x75, 0x75, 0x75);
     private static readonly Brush BannerOk = Frozen(0xE8, 0xF5, 0xE9);
     private static readonly Brush BannerWarn = Frozen(0xFF, 0xF3, 0xE0);
+    private static readonly Brush BannerBlocked = Frozen(0xFD, 0xE0, 0xE0);
 
     private bool _arabic = true;
     private bool _fromService;
@@ -82,11 +83,14 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         {
             if (_status is null) { return T("Checking"); }
             var text = _fromService ? T("ServiceConnected") : T("ServiceMissing");
+            if (_status.RecentlyBlocked.Count > 0) { text = T("BlockedBanner") + " " + text; }
+            if (_fromService && _status.UsbEnforcement == "AuditOnly") { text += T("AuditMode"); }
             return _status.CentralServerConfigured ? text : text + T("ServerNotConfigured");
         }
     }
 
-    public Brush ServiceBannerBrush => _fromService && _status?.CentralServerConfigured == true ? BannerOk : BannerWarn;
+    public Brush ServiceBannerBrush => _status?.RecentlyBlocked.Count > 0 ? BannerBlocked
+        : _fromService && _status?.CentralServerConfigured == true ? BannerOk : BannerWarn;
 
     public string VerdictText => _status?.Readiness is not { } r ? T("Checking") : r.Verdict == ReadinessVerdict.Ready ? T("Ready") : T("NeedsAction");
     public Brush VerdictBrush => _status?.Readiness?.Verdict == ReadinessVerdict.Ready ? Green : Red;
@@ -112,12 +116,13 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     private void Rebuild()
     {
         Drives.Clear();
-        foreach (var d in _status?.Drives ?? [])
+        foreach (var d in (_status?.Drives ?? []).Concat(_status?.RecentlyBlocked ?? []))
         {
             var (text, brush) = d.Status switch
             {
                 DriveStatus.SarcEncrypted => (T("StatusEncrypted"), Green),
                 DriveStatus.Damaged => (T("StatusDamaged"), Red),
+                DriveStatus.Blocked => (T("StatusBlocked"), Red),
                 _ => (T("StatusPlain"), Grey),
             };
             var label = string.IsNullOrWhiteSpace(d.Label) ? d.Root : $"{d.Label} ({d.Root.TrimEnd('\\')})";
