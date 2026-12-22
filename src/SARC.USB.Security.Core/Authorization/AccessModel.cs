@@ -103,7 +103,8 @@ public enum DeviceLifecycleState
 public sealed record DeviceRecord
 {
     public required Guid DeviceId { get; init; }
-    public required DirectoryObjectId OwnerUserId { get; init; }
+    /// <summary>Null for a shared (department) USB with no single owner.</summary>
+    public DirectoryObjectId? OwnerUserId { get; init; }
     public required DeviceLifecycleState State { get; init; }
 
     /// <summary>Current key version. A device presenting an older version is refused (rollback protection).</summary>

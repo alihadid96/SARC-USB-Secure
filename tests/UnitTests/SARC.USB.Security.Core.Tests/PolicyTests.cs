@@ -118,6 +118,13 @@ public static class PolicyTests
         Assert.Equal(AccessRights.ReadWrite, Eval([rule], bob, Device(owner: Ids.Bob)).Rights);
     }
 
+    [Test(Covers = "REQ-23.6: shared USB has no owner")]
+    public static void OwnedByRequestingUser_DoesNotMatchSharedDevice()
+    {
+        var rule = Allow(SubjectKind.User, Ids.Alice, scope: DeviceScopeKind.OwnedByRequestingUser);
+        Assert.Equal(AccessRights.None, Eval([rule], device: Device() with { OwnerUserId = null }).Rights);
+    }
+
     [Test(Covers = "REQ-23.9 temporary access")]
     public static void TemporaryAccess_RespectsWindowAndCapsDecision()
     {

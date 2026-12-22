@@ -5,6 +5,7 @@
     <Project Path="src/SARC.USB.Encryption/SARC.USB.Encryption.csproj" />
     <Project Path="src/SARC.USB.Ipc/SARC.USB.Ipc.csproj" />
     <Project Path="src/SARC.USB.Platform.Windows/SARC.USB.Platform.Windows.csproj" />
+    <Project Path="src/SARC.USB.Security.API/SARC.USB.Security.API.csproj" />
     <Project Path="src/SARC.USB.Security.Core/SARC.USB.Security.Core.csproj" />
     <Project Path="src/SARC.USB.WindowsService/SARC.USB.WindowsService.csproj" />
   </Folder>
@@ -15,6 +16,7 @@
   <Folder Name="/tests/IntegrationTests/">
     <Project Path="tests/IntegrationTests/SARC.USB.Data.Tests/SARC.USB.Data.Tests.csproj" />
     <Project Path="tests/IntegrationTests/SARC.USB.Platform.Windows.Tests/SARC.USB.Platform.Windows.Tests.csproj" />
+    <Project Path="tests/IntegrationTests/SARC.USB.Security.API.Tests/SARC.USB.Security.API.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/UnitTests/">
     <Project Path="tests/UnitTests/SARC.USB.Security.Core.Tests/SARC.USB.Security.Core.Tests.csproj" />

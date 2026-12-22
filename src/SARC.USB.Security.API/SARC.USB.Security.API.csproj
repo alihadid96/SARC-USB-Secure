@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- Central Security API (section 5C). ASP.NET Core from the .NET shared framework; no NuGet packages. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <AssemblyName>SarcUsbServer</AssemblyName>
+    <RootNamespace>SARC.USB.Security.API</RootNamespace>
+    <Version>0.5.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SARC.USB.Data\SARC.USB.Data.csproj" />
+    <InternalsVisibleTo Include="SARC.USB.Security.API.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -180,7 +180,7 @@ public sealed class AccessPolicyEvaluator
     private static bool DeviceMatches(AccessRule rule, DeviceRecord device, ValidatedPrincipal p) => rule.DeviceScope switch
     {
         DeviceScopeKind.SpecificDevice => rule.DeviceId == device.DeviceId,
-        DeviceScopeKind.OwnedByRequestingUser => device.OwnerUserId == p.UserId,
+        DeviceScopeKind.OwnedByRequestingUser => device.OwnerUserId is { } owner && owner == p.UserId,
         DeviceScopeKind.AnyRegisteredDevice => true,
         _ => false,
     };
