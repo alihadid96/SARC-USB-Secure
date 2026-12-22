@@ -49,12 +49,17 @@ jobs:
 
       - name: Publish (self-contained, single file, no .NET install needed)
         run: |
-          dotnet publish src/SARC.USB.Client/SARC.USB.Client.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish/SARC-USB-Secure
-          dotnet publish src/SARC.USB.WindowsService/SARC.USB.WindowsService.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish/SARC-USB-Secure/service
+          dotnet publish src/SARC.USB.Client/SARC.USB.Client.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o publish/SARC-USB-Secure
+          dotnet publish src/SARC.USB.WindowsService/SARC.USB.WindowsService.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:DebugType=none -o publish/SARC-USB-Secure/service
           Copy-Item LICENSE publish/SARC-USB-Secure/
           Copy-Item docs/INSTALL-TEST.ar.md publish/SARC-USB-Secure/
-          Get-ChildItem publish/SARC-USB-Secure -Recurse | Where-Object { -not $_.PSIsContainer } | Select-Object FullName, Length | Format-Table -AutoSize
-          Get-ChildItem publish/SARC-USB-Secure -Recurse -File | Get-FileHash -Algorithm SHA256 | Select-Object Hash, Path | Format-Table -AutoSize | Out-File publish/SARC-USB-Secure/SHA256SUMS.txt -Width 300
+          # Hash first, write after: the checksum file must not be in the list it is computed from.
+          $root = (Resolve-Path publish/SARC-USB-Secure).Path
+          $lines = Get-ChildItem $root -Recurse -File | Sort-Object FullName | ForEach-Object {
+            "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $_.FullName.Substring($root.Length + 1)
+          }
+          $lines | Set-Content -Encoding utf8 "$root/SHA256SUMS.txt"
+          Get-Content "$root/SHA256SUMS.txt"
 
       - name: Upload Windows build
         uses: actions/upload-artifact@v4
