@@ -21,6 +21,7 @@ KEK held by the project owner with a sealed copy at management · short behaviou
 | Windows Service (`SarcUsbService.exe`): USB detection, readiness, ACL-protected named pipe | **Built and smoke-tested on Windows** (TR-0006) |
 | WPF client (`SarcUsbSecure.exe`): Arabic/English, RTL, drives + readiness | **Built and smoke-tested on Windows** (TR-0006); actions (encrypt/unlock) disabled until the server exists |
 | Security API (`SarcUsbServer.exe`): mutual TLS 1.2/1.3, pinned SARC CA, revocation fail-closed, TPM attestation OIDs, lease endpoint, access log | **Implemented; 15 end-to-end TLS tests on Linux and Windows** (TR-0007) |
+| SARC-only USB (decision 2026-12-22): service blocks non-SARC USB drives and USB disks; readiness checks the Windows policy; GPO guide | **Built and smoke-tested on Windows** (TR-0008); blocking a physical USB **not yet tested** |
 | AD lookup (LDAP) and user authentication (Kerberos) | **Next.** Until then the server refuses every request (fail closed) |
 | TPM key release, DEK delivery, client "Unlock" | Planned after AD/Kerberos |
 | KMS, Dashboard, Recovery, installer (MSI) | Planned |

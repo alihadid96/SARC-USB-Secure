@@ -9,7 +9,7 @@
     <AnalysisLevel>latest-recommended</AnalysisLevel>
     <AssemblyName>SarcUsbService</AssemblyName>
     <RootNamespace>SARC.USB.WindowsService</RootNamespace>
-    <Version>0.4.0</Version>
+    <Version>0.6.0</Version>
   </PropertyGroup>
 
   <ItemGroup>

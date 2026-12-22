@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.6.0] — 2026-12-22 — Only SARC drives
+
+### Added
+- Decision: on SARC workstations only SARC-encrypted USB drives may be used.
+- Service blocks every other USB storage volume within 1 s (lock, dismount, remove drive letter), including USB
+  hard disks that Windows reports as fixed disks (bus-type check). Event IDs 1004 (blocked), 1005 (audit only), 1006 (mode).
+- `UsbEnforcement` setting: `SarcOnly` (default) or `AuditOnly` for pilots; unknown values fall back to `SarcOnly`.
+- Readiness check `usbpolicy`: verifies the Windows "Deny all access" removable-storage policy.
+- Client: "blocked" status and banner (Arabic/English).
+- `docs/GroupPolicy-USB.ar.md` (included in the Windows package).
+
 ## [0.5.0] — 2026-12-22 — Central Security API
 
 ### Added

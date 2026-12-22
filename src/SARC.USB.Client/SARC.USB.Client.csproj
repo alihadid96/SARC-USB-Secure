@@ -10,7 +10,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AssemblyName>SarcUsbSecure</AssemblyName>
     <RootNamespace>SARC.USB.Client</RootNamespace>
-    <Version>0.4.0</Version>
+    <Version>0.6.0</Version>
     <Product>SARC USB Secure</Product>
   </PropertyGroup>
 

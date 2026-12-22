@@ -4,6 +4,19 @@ Only real runs are recorded here. Nothing is marked passed unless it was execute
 
 ## 1. Run log
 
+### TR-0008 — SARC-only USB enforcement (build and smoke test on Windows)
+
+| Field | Value |
+|---|---|
+| Date (UTC) | 2026-12-22 11:02 |
+| Run | https://github.com/alihadid96/SARC-USB-Secure/actions/runs/51040424705 (commit e9a4338) |
+| Result | Core 98/98 · Encryption 26/26 · Data 11/11 · Platform 1/1 · API 15/15 on Windows and Linux; service + client smoke test OK |
+| Observed on Windows | Service reports `usbEnforcement: SarcOnly`; new readiness check `usbpolicy` = **Fail** (correct: GitHub VM has no Group Policy); client shows 8 checks |
+| Unit-tested | Only SARC drives allowed; foreign and damaged-header drives blocked in SarcOnly, reported in AuditOnly; unknown mode value ⇒ strictest; policy check Pass (user config) / Warning (computer config only or no user) / Fail (none) |
+
+**Not tested (needs physical hardware):** actual blocking of a real USB stick and of a USB hard disk
+(`UsbVolumes.Block`, `IsOnUsbBus`); whether Computer-Configuration "Deny all access" also blocks the SYSTEM service.
+
 ### TR-0007 — Security API over real mutual TLS (Linux and Windows)
 
 | Field | Value |
