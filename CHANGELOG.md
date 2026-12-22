@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.5.0] — 2026-12-22 — Central Security API
+
+### Added
+- `SarcUsbServer.exe`: ASP.NET Core (shared framework, no NuGet), HTTPS only, TLS 1.2/1.3, client certificate
+  required at the handshake and validated against the pinned SARC CA (Windows trust store not used); revocation
+  checked with unknown ⇒ refuse; TPM attestation via issuance-policy OIDs (weak "user credentials" mode not accepted).
+- `POST /v1/lease`: certificate → registered computer → AD state → user → device → policy → replay guard →
+  signed lease; session binding (no takeover from another machine); every decision in AccessLogs.
+- Production lease-signing key: non-exportable ECDSA P-256 machine key in the Windows key store; `--export-public-key`.
+- Fail-closed placeholders for AD and Kerberos (next step).
+- `LeaseRequestWire` / `SignedLeaseWire` JSON formats; repository over SQLite; shared (owner-less) USB devices.
+- 15 end-to-end tests over real mutual TLS, run on Linux and Windows.
+
 ## [0.4.0] — 2026-12-22 — First Windows applications
 
 ### Added

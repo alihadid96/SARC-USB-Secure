@@ -4,6 +4,23 @@ Only real runs are recorded here. Nothing is marked passed unless it was execute
 
 ## 1. Run log
 
+### TR-0007 — Security API over real mutual TLS (Linux and Windows)
+
+| Field | Value |
+|---|---|
+| Date (UTC) | 2026-12-22 10:30 |
+| Run | https://github.com/alihadid96/SARC-USB-Secure/actions/runs/51028238643 (commit bd82883) |
+| Setup | Real Kestrel HTTPS server on a random loopback port, test certificate authority (ECDSA P-256), real SQLite file, Core `LeaseClient` verifying the returned signature. TLS by OpenSSL (Linux) and **SChannel (Windows Server 2025)** |
+| Result | API 15/15 on both; Core 96/96 · Encryption 26/26 · Data 11/11 · Platform 1/1; service + client smoke test still OK |
+| Covered | AT-01 (authorized → verifiable lease), AT-02/03 (other CA → TLS handshake refused), AT-05 (unregistered computer), AT-06 (no certificate → refused), AT-07-like (expired → `CertificateExpired`), AT-08 (removed from group), AT-09 (revoked USB), scenario F (AD unreachable → 503), no/weak TPM attestation → refused, replay → 409, same USB on two computers → refused, session takeover → refused, access log for allow and deny, NoCheck revocation refused by configuration |
+
+Mutation check (reverted): TLS accepting any certificate → caught; session takeover allowed → caught; expired
+certificate accepted → caught; TPM policy ignored → **not caught at first** (test certificate had no policy at all),
+so `WeakAttestationPolicy_Is403` (certificate carrying the weak "user credentials" OID) was added and catches it.
+
+**Limits:** revocation ran in NoCheck mode (no CRL server in CI; production refuses NoCheck). AD and user identity
+are test implementations in the test project; production placeholders refuse every request until LDAP and Kerberos are added.
+
 ### TR-0006 — Windows Service and WPF client on Windows (GitHub Actions)
 
 | Field | Value |

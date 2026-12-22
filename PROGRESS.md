@@ -20,7 +20,9 @@ KEK held by the project owner with a sealed copy at management · short behaviou
 | Built-in readiness probe (Windows) | **Ran on Windows Server 2025 (CI)**, correct output; not yet on a Windows 10/11 client with TPM |
 | Windows Service (`SarcUsbService.exe`): USB detection, readiness, ACL-protected named pipe | **Built and smoke-tested on Windows** (TR-0006) |
 | WPF client (`SarcUsbSecure.exe`): Arabic/English, RTL, drives + readiness | **Built and smoke-tested on Windows** (TR-0006); actions (encrypt/unlock) disabled until the server exists |
-| Security API (mTLS), TPM key release | Planned (next) |
+| Security API (`SarcUsbServer.exe`): mutual TLS 1.2/1.3, pinned SARC CA, revocation fail-closed, TPM attestation OIDs, lease endpoint, access log | **Implemented; 15 end-to-end TLS tests on Linux and Windows** (TR-0007) |
+| AD lookup (LDAP) and user authentication (Kerberos) | **Next.** Until then the server refuses every request (fail closed) |
+| TPM key release, DEK delivery, client "Unlock" | Planned after AD/Kerberos |
 | KMS, Dashboard, Recovery, installer (MSI) | Planned |
 | Central database (embedded SQLite, ADR-0007): schema, migrations, persistent replay guard | **Implemented and tested** (11 tests, Linux); not yet run on Windows |
 | Independent review of the format | **Not done — release blocker** (volunteer/academic, ADR-0005) |
