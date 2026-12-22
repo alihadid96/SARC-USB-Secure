@@ -18,6 +18,9 @@ public sealed record PlatformFacts
     public bool? SecureBootEnabled { get; init; }
     public int? OsBuild { get; init; }
     public string? OsEdition { get; init; }
+
+    /// <summary>True on Windows Server. Server and client share build numbers (e.g. 26100), so the build alone is not enough.</summary>
+    public bool? IsServerOs { get; init; }
     public bool? MachineAuthCertificatePresent { get; init; }
     public DateTimeOffset? MachineAuthCertificateNotAfterUtc { get; init; }
     public bool? KeyReleaseCertificatePresent { get; init; }
@@ -92,6 +95,11 @@ public static class ReadinessEvaluator
     private static ReadinessCheck Os(PlatformFacts f, ReadinessOptions o)
     {
         if (f.OsBuild is not { } build) { return Unknown("os"); }
+        if (f.IsServerOs == true)
+        {
+            return new("os", CheckStatus.Warning, $"Windows Server (build {build}): not a standard employee workstation; allowed only for IT or recovery use.",
+                $"ويندوز سيرفر (الإصدار {build}): ليس جهاز موظف عادي؛ مسموح فقط لاستخدام قسم المعلوماتية أو الاسترداد.");
+        }
         if (build >= 22000)
         {
             return build >= o.MinimumWindows11Build

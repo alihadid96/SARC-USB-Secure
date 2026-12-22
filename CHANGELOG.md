@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.3.1] — 2026-12-22 — First Windows run
+
+### Added
+- Public repository and GitHub Actions build on Windows Server 2025 and Ubuntu (no secrets used).
+- Windows platform test project (runs the real readiness probe on Windows).
+
+### Fixed (found by the first Windows run)
+- Windows Server was reported as Windows 11; server editions are now detected and flagged.
+- Throughput output showed a hard-coded platform label.
+
 ## [0.3.0] — 2026-12-22 — No database server
 
 ### Changed

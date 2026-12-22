@@ -61,6 +61,14 @@ public static class ReadinessAndGenerationTests
         Assert.Equal(CheckStatus.Fail, Get(ReadinessEvaluator.Evaluate(Good() with { OsBuild = 22000 }, Options, Now), "os").Status);
     }
 
+    [Test(Covers = "Found on Windows Server 2025 CI: server must not be labelled Windows 11")]
+    public static void ServerOs_IsNotReportedAsWindows11()
+    {
+        var c = Get(ReadinessEvaluator.Evaluate(Good() with { OsBuild = 26100, IsServerOs = true }, Options, Now), "os");
+        Assert.Equal(CheckStatus.Warning, c.Status);
+        Assert.True(c.MessageEn.Contains("Server", StringComparison.Ordinal) && !c.MessageEn.Contains("Windows 11", StringComparison.Ordinal));
+    }
+
     [Test]
     public static void CertificateExpiry_FailsWhenExpired_WarnsWhenClose()
     {

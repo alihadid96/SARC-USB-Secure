@@ -43,6 +43,7 @@ public sealed partial class WindowsReadinessProbe(CertificateTemplateOptions tem
             SecureBootEnabled = Safe<bool?>(ProbeSecureBoot, null),
             OsBuild = Safe<int?>(ProbeOsBuild, null),
             OsEdition = Safe<string?>(() => Registry.GetValue(CurrentVersionKey, "EditionID", null) as string, null),
+            IsServerOs = Safe<bool?>(ProbeIsServer, null),
             MachineAuthCertificatePresent = authPresent,
             MachineAuthCertificateNotAfterUtc = authNotAfter,
             KeyReleaseCertificatePresent = krPresent,
@@ -89,6 +90,10 @@ public sealed partial class WindowsReadinessProbe(CertificateTemplateOptions tem
 
     private static bool? ProbeSecureBoot() =>
         Registry.GetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\SecureBoot\State", "UEFISecureBootEnabled", null) is int v ? v == 1 : null;
+
+    /// <summary>InstallationType is "Client" on Windows 10/11 and "Server" / "Server Core" on Windows Server.</summary>
+    private static bool? ProbeIsServer() =>
+        Registry.GetValue(CurrentVersionKey, "InstallationType", null) is string t ? t.StartsWith("Server", StringComparison.OrdinalIgnoreCase) : null;
 
     private static int? ProbeOsBuild() =>
         int.TryParse(Registry.GetValue(CurrentVersionKey, "CurrentBuildNumber", null) as string, out var b) ? b : null;

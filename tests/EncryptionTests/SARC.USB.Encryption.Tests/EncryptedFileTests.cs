@@ -276,6 +276,6 @@ public static class EncryptedFileTests
         var back = DecryptAll(ms, dek);
         var dec = sw.Elapsed;
         Assert.True(back.AsSpan().SequenceEqual(data));
-        Console.WriteLine($"      32 MiB in memory: encrypt {32 / enc.TotalSeconds:F0} MiB/s, decrypt {32 / dec.TotalSeconds:F0} MiB/s (Linux container, 2 vCPU)");
+        Console.WriteLine($"      32 MiB in memory: encrypt {32 / enc.TotalSeconds:F0} MiB/s, decrypt {32 / dec.TotalSeconds:F0} MiB/s ({System.Runtime.InteropServices.RuntimeInformation.OSDescription}, {Environment.ProcessorCount} CPUs)");
     }
 }

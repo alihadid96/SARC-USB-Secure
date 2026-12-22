@@ -4,6 +4,25 @@ Only real runs are recorded here. Nothing is marked passed unless it was execute
 
 ## 1. Run log
 
+### TR-0005 — First run on Windows (GitHub Actions)
+
+| Field | Value |
+|---|---|
+| Date (UTC) | 2026-12-22 08:39 |
+| Run | https://github.com/alihadid96/SARC-USB-Secure/actions/runs/51012863377 (commit 8430945) |
+| Windows machine | GitHub-hosted, **Windows Server 2025** Datacenter, build 26100, image windows-2025-vs2026; .NET 10.0.x |
+| Build | 0 errors, 0 warnings |
+| Result on Windows | Core 87/87 · Encryption 23/23 (AES-GCM through Windows CNG) · Data 11/11 (**winsqlite3.dll, SQLite 3.53.4**, no SQLite shipped with the app) · Platform 1/1 |
+| Result on Linux (same run) | all suites passed |
+| Readiness probe output (Windows) | OS build 26100 ServerDatacenter, domain joined False, TPM not present, PCP unavailable, Secure Boot off, no SARC certificates → verdict NeedsAction. **Correct for a GitHub VM.** |
+
+**Bugs found by this run (fixed in the next commit):**
+1. Windows Server 2025 was labelled "Windows 11 build 26100" (server and client share build numbers). Fix: read
+   `InstallationType`; server editions now get a Warning. Test `ServerOs_IsNotReportedAsWindows11` added.
+2. The throughput line always said "Linux container". Fix: prints the real OS and CPU count.
+
+**Still not run anywhere:** a Windows 10/11 *client*, a real TPM, a domain-joined machine, SARC certificates, a physical USB.
+
 ### TR-0004 — Embedded SQLite database (ADR-0007)
 
 | Field | Value |
